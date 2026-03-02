@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  voting-app:
+    image: voting-app-image
+    container_name: voting-system
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      DB_HOST: voting-db
+      DB_NAME: voting
+      DB_USER: voting
+      DB_PASS: Voting@12345
+      MYSQL_ALLOW_EMPTY_PASSWORD: "no"
+    volumes:
+      - ./:/var/www/html
+      - ./images:/var/www/html/images
+    depends_on:
+      - voting-db
+    networks:
+      - voting_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/login.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  voting-db:
+    image: mysql:8.4
+    container_name: voting-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: Voting@12345
+      MYSQL_DATABASE: voting
+      MYSQL_USER: voting
+      MYSQL_PASSWORD: Voting@12345
+    volumes:
+      - voting_db_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - voting_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "voting", "-pVoting@12345"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  voting_db_data:
+    driver: local
+
+networks:
+  voting_network:
+    driver: bridge

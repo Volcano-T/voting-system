@@ -1,0 +1,24 @@
+# Enable mod_rewrite
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Prevent direct access to sensitive files
+    RewriteRule ^db\.php$ - [F,L]
+    RewriteRule ^\.env - [F,L]
+    
+    # Redirect all requests to existing files/directories
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [L]
+</IfModule>
+
+# Hide PHP errors in production
+php_flag display_errors Off
+php_flag log_errors On
+
+# Set proper headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
